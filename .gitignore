@@ -1,0 +1,13 @@
+# Build products
+/sobel_original
+/sobel_optimized
+/sobel_pipeline
+/sobel_bands
+/sobel_combined
+/correctness_tests
+/video_benchmark
+__pycache__/
+*.pyc
+
+# Course video exceeds GitHub's normal file size limit
+/bbb_sunflower_2160p_60fps_normal.mp4

@@ -1,0 +1,45 @@
+# CPE 4420 final project
+
+The reference recalculates grayscale for each Sobel neighborhood. `sobel_filter_pipeline.cpp` converts each row once and reuses three grayscale rows. `sobel_filter_bands.cpp` uses independent grayscale bands with halo rows, and `sobel_filter_combined.cpp` combines bands and three-row streaming buffers. All set the output border to zero.
+
+## Build and correctness
+
+Requires C++ compiler, make, pkg-config, OpenCV 4, and Python 3. On the Raspberry Pi:
+
+```sh
+make all correctness_tests video_benchmark
+make test
+```
+
+The test compares pixels and 64-bit FNV-1a checksums against the reference on generated small inputs and the first video frame, using 1, 2, 4 and 8 requested threads. Thread counts are capped to the number of interior rows. It reports the number of different pixels, maximum difference, and first location if there is a mismatch. Replace the video argument to test another ordinary input. Keep the test output with results.
+
+## Fixed-frame benchmarks
+
+```sh
+python3 benchmark.py --input bbb_sunflower_2160p_60fps_normal.mp4 --perf
+```
+
+This runs correctness checks, a warm-up, and five timed runs for each design and thread count. It chooses one iteration count for all configurations based on the fastest warm-up, targeting at least three seconds of processing. Verify each recorded run exceeds two seconds; rerun if it does not. Record the command and compiler settings with results. The individual programs load before timing, and calculate the checksum and write any output afterward.
+
+```sh
+./sobel_original --input bbb_sunflower_2160p_60fps_normal.mp4 --iterations 200
+./sobel_pipeline --input bbb_sunflower_2160p_60fps_normal.mp4 --iterations 200 --output pipeline.png
+./sobel_bands --input bbb_sunflower_2160p_60fps_normal.mp4 --iterations 200 --threads 4
+./sobel_combined --input bbb_sunflower_2160p_60fps_normal.mp4 --iterations 200 --threads 4
+```
+
+`--frame N` selects a video frame. `--output` writes an inspectable image. The script saves raw results and a summary in `measurements/`; it never fabricates missing counters. `perf stat` measures the whole process, including loading and checksum, so use sufficiently long processing loops and explain that scope. If an event is unavailable or access is denied, record this and run supported events individually. Watch `vcgencmd measure_temp` and `vcgencmd get_throttled` throughout the experiments; the script records a snapshot only. Keep clock and cooling conditions consistent.
+
+## Video FPS
+
+After choosing a design based on Pi results, run the full-resolution video until it completes or at least 300 seconds of elapsed time:
+
+```sh
+./video_benchmark bbb_sunflower_2160p_60fps_normal.mp4 combined 4 300
+```
+
+Replace `combined` and `4` with the chosen version and thread count. The output reports both processing-only FPS and end-to-end FPS including decoding, plus the frame count, elapsed time and last-frame checksum. Record which FPS you report and how it was measured. The video run itself is separate from the repeated-frame experiments.
+
+## Remaining submission
+
+Collect Raspberry Pi results and raw counter output, select a final design and explain a rejected idea, then prepare the 4–6 page report, demonstration, and individual reflections. Document any AI assistance and verify generated code and analysis yourself.
