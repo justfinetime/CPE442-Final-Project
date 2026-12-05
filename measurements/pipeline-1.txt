@@ -1,0 +1,7 @@
+warmup: configuration=streaming threads=1 frame=0 iterations=3 checksum=10940092884356784933 ms_per_frame=190.902
+iterations: 63
+run 1: configuration=streaming threads=1 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=168.582
+run 2: configuration=streaming threads=1 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=168.453
+run 3: configuration=streaming threads=1 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=169.244
+run 4: configuration=streaming threads=1 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=182.534
+run 5: configuration=streaming threads=1 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=169.387

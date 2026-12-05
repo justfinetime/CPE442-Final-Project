@@ -1,0 +1,24 @@
+# started on Thu Dec  3 13:06:50 2026
+
+
+ Performance counter stats for './sobel_combined --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 0 --iterations 63 --threads 8':
+
+    21,616,125,823      cycles:u                         #    1.730 GHz                       
+    39,342,706,259      instructions:u                   #    1.82  insn per cycle            
+    12,491,477,487      task-clock:u                     #    2.891 CPUs utilized             
+     9,851,664,465      cache-references:u               #  788.671 M/sec                     
+        78,114,318      cache-misses:u                   #    0.79% of all cache refs         
+
+       4.321230978 seconds time elapsed
+
+      12.209645000 seconds user
+       0.339497000 seconds sys
+
+
+
+program output:
+configuration=combined threads=8 frame=0 iterations=63 checksum=10940092884356784933 ms_per_frame=49.103
+
+stderr:
+
+exit_status=0
