@@ -96,14 +96,30 @@ int main(int argc, char** argv) {
     }
     cv::Mat constant(8, 9, CV_8UC3, cv::Scalar(128, 128, 128));
     passed &= check(constant, "constant");
+    if (argc > 3) {
+        std::fprintf(stderr, "Usage: %s [video_path [frame_number]]\n", argv[0]);
+        return 1;
+    }
     if (argc > 1) {
+        long inputFrame = 1000;
+        if (argc == 3) {
+            char* end = nullptr;
+            errno = 0;
+            inputFrame = std::strtol(argv[2], &end, 10);
+            if (errno != 0 || end == argv[2] || *end != '\0' || inputFrame < 0 || inputFrame > INT_MAX) {
+                std::fprintf(stderr, "Frame number must be a non-negative integer\n");
+                return 1;
+            }
+        }
         cv::VideoCapture video(argv[1]);
         cv::Mat frame;
-        if (!video.read(frame) || frame.empty() || frame.type() != CV_8UC3) {
-            std::fprintf(stderr, "Could not read a BGR video frame from %s\n", argv[1]);
+        if (!video.isOpened() || !video.set(cv::CAP_PROP_POS_FRAMES, inputFrame) ||
+            !video.read(frame) || frame.empty() || frame.type() != CV_8UC3) {
+            std::fprintf(stderr, "Could not read BGR video frame %ld from %s\n", inputFrame, argv[1]);
             return 1;
         }
-        passed &= check(frame, "video-frame");
+        std::string name = "video-frame-" + std::to_string(inputFrame);
+        passed &= check(frame, name.c_str());
     } else {
         std::fprintf(stderr, "Pass a video path to include an ordinary frame in the tests.\n");
     }

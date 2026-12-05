@@ -14,7 +14,7 @@ import time
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--input', default='bbb_sunflower_2160p_60fps_normal.mp4')
-parser.add_argument('--frame', type=int, default=0)
+parser.add_argument('--frame', type=int, default=1000, help='video frame for correctness and benchmarks (default: 1000)')
 parser.add_argument('--runs', type=int, default=5)
 parser.add_argument('--output', default='measurements')
 parser.add_argument('--perf', action='store_true', help='also run a separate perf stat command per configuration')
@@ -31,7 +31,7 @@ out = pathlib.Path(args.output)
 out.mkdir(parents=True, exist_ok=True)
 subprocess.run(['make', '-s', 'all', 'correctness_tests'], check=True)
 with (out / 'correctness.txt').open('w') as log:
-    subprocess.run(['./correctness_tests', args.input], stdout=log, check=True)
+    subprocess.run(['./correctness_tests', args.input, str(args.frame)], stdout=log, check=True)
 thermal_path = out / 'thermal.jsonl'
 # Append so a stopped or repeated experiment does not erase thermal evidence.
 baseline = None
