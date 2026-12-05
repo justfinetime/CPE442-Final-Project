@@ -1,0 +1,7 @@
+warmup: configuration=bands threads=2 frame=1000 iterations=3 checksum=3206922405757703422 ms_per_frame=102.207
+iterations: 52
+run 1: configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.937
+run 2: configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.565
+run 3: configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.264
+run 4: configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.114
+run 5: configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.560

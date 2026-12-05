@@ -1,0 +1,20 @@
+# started on Sat Dec  5 18:19:03 2026
+
+
+ Performance counter stats for './sobel_bands --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 1000 --iterations 52 --threads 4':
+
+    16,940,536,889      task-clock:u                     #    3.195 CPUs utilized             
+
+       5.301713759 seconds time elapsed
+
+      16.565585000 seconds user
+       0.419331000 seconds sys
+
+
+
+program output:
+configuration=bands threads=4 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=57.109
+
+stderr:
+
+exit_status=0

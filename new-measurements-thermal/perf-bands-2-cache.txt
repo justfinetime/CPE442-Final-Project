@@ -1,0 +1,21 @@
+# started on Sat Dec  5 18:15:40 2026
+
+
+ Performance counter stats for './sobel_bands --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 1000 --iterations 52 --threads 2':
+
+    10,108,120,695      cache-references:u                                                    
+       132,405,022      cache-misses:u                   #    1.31% of all cache refs         
+
+       7.573580853 seconds time elapsed
+
+      15.711073000 seconds user
+       0.486732000 seconds sys
+
+
+
+program output:
+configuration=bands threads=2 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=100.715
+
+stderr:
+
+exit_status=0

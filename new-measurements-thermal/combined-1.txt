@@ -1,0 +1,7 @@
+warmup: configuration=combined threads=1 frame=1000 iterations=3 checksum=3206922405757703422 ms_per_frame=209.460
+iterations: 52
+run 1: configuration=combined threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=201.941
+run 2: configuration=combined threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=204.274
+run 3: configuration=combined threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=201.047
+run 4: configuration=combined threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=202.210
+run 5: configuration=combined threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=203.085

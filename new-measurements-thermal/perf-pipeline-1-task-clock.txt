@@ -1,0 +1,20 @@
+# started on Sat Dec  5 18:09:17 2026
+
+
+ Performance counter stats for './sobel_pipeline --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 1000 --iterations 52':
+
+    16,998,639,421      task-clock:u                     #    1.247 CPUs utilized             
+
+      13.629729626 seconds time elapsed
+
+      16.617989000 seconds user
+       0.419343000 seconds sys
+
+
+
+program output:
+configuration=streaming threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=217.523
+
+stderr:
+
+exit_status=0

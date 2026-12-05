@@ -1,0 +1,20 @@
+# started on Sat Dec  5 18:04:47 2026
+
+
+ Performance counter stats for './sobel_original --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 1000 --iterations 52':
+
+    50,605,871,333      task-clock:u                     #    1.071 CPUs utilized             
+
+      47.268340202 seconds time elapsed
+
+      50.195555000 seconds user
+       0.447888000 seconds sys
+
+
+
+program output:
+configuration=original threads=1 frame=1000 iterations=52 checksum=3206922405757703422 ms_per_frame=863.519
+
+stderr:
+
+exit_status=0
