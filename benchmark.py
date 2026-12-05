@@ -2,15 +2,13 @@
 """Collect repeated processing timings and optional perf counters on the target Pi."""
 import argparse
 import datetime
-import json
 import math
 import pathlib
 import re
-import shutil
 import statistics
 import subprocess
 import sys
-import time
+import thermal
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--input', default='bbb_sunflower_2160p_60fps_normal.mp4')
@@ -27,57 +25,15 @@ if not math.isfinite(args.max_temp) or not 0 < args.max_temp < 80:
     parser.error('--max-temp must be greater than 0 and below 80 °C')
 if not math.isfinite(args.cooldown_interval) or args.cooldown_interval <= 0:
     parser.error('--cooldown-interval must be positive')
+if args.perf and not __import__('shutil').which('perf'):
+    parser.error('--perf requires perf to be installed')
 out = pathlib.Path(args.output)
 out.mkdir(parents=True, exist_ok=True)
 subprocess.run(['make', '-s', 'all', 'correctness_tests'], check=True)
 with (out / 'correctness.txt').open('w') as log:
     subprocess.run(['./correctness_tests', args.input, str(args.frame)], stdout=log, check=True)
-thermal_path = out / 'thermal.jsonl'
-# Append so a stopped or repeated experiment does not erase thermal evidence.
-baseline = None
-
-def thermal_reading():
-    try:
-        temp_output = subprocess.run(['vcgencmd', 'measure_temp'], text=True, capture_output=True, check=True).stdout.strip()
-        throttle_output = subprocess.run(['vcgencmd', 'get_throttled'], text=True, capture_output=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise RuntimeError('Cannot read Raspberry Pi temperature and throttling with vcgencmd') from exc
-    temp_match = re.fullmatch(r"temp=([0-9]+(?:\.[0-9]+)?)'C", temp_output)
-    throttle_match = re.fullmatch(r'throttled=(0x[0-9a-fA-F]+)', throttle_output)
-    if not temp_match or not throttle_match:
-        raise RuntimeError(f'Invalid vcgencmd output: {temp_output!r}, {throttle_output!r}')
-    return {'temperature_c': float(temp_match.group(1)), 'throttled': throttle_output,
-            'throttle_bits': int(throttle_match.group(1), 16)}
-
-def record_thermal(label, phase, reading):
-    entry = {'timestamp': datetime.datetime.now().astimezone().isoformat(),
-             'measurement': label, 'phase': phase, **reading}
-    with thermal_path.open('a') as log:
-        log.write(json.dumps(entry) + '\n')
-    print(f"{label} {phase}: {reading['temperature_c']:.1f}°C {reading['throttled']}", flush=True)
-
-def measured(label, action):
-    global baseline
-    while True:
-        before = thermal_reading()
-        record_thermal(label, 'check', before)
-        within_baseline = baseline is None or abs(before['temperature_c'] - baseline) <= 5
-        if before['temperature_c'] <= args.max_temp and before['temperature_c'] < 80 and not before['throttle_bits'] & 0xf and within_baseline:
-            break
-        print(f'Waiting for temperature <= {args.max_temp}°C, within 5°C of baseline, and no current throttling...', flush=True)
-        time.sleep(args.cooldown_interval)
-    if baseline is None:
-        baseline = before['temperature_c']
-        print(f'Thermal baseline: {baseline:.1f}°C', flush=True)
-    record_thermal(label, 'before', before)
-    try:
-        result = action()
-    finally:
-        after = thermal_reading()
-        record_thermal(label, 'after', after)
-        if after['temperature_c'] >= 80 or after['throttle_bits'] & 0xf or (after['throttle_bits'] & 0xf0000 & ~before['throttle_bits']):
-            raise RuntimeError(f'{label} invalid: temperature or throttling condition detected; discard and repeat the measurement')
-    return result
+thermal.configure(out, args.max_temp, args.cooldown_interval)
+measured = thermal.measured
 
 configs = [('original', 1), ('pipeline', 1)] + [(v, n) for v in ('bands', 'combined') for n in (1, 2, 4, 8)]
 def command(version, threads, iterations):
@@ -110,13 +66,19 @@ for version, threads in configs:
     (out / f'{version}-{threads}.txt').write_text('\n'.join(lines) + '\n')
     results.append((version, threads, statistics.median(times), min(times), max(times)))
     print(lines[-1], flush=True)
-    if args.perf and shutil.which('perf'):
-        perf_cmd = ['perf', 'stat', '-e', 'cycles,instructions,task-clock,cache-references,cache-misses', '-o', str(out / f'perf-{version}-{threads}.txt'), '--'] + command(version, threads, iterations)
-        p = measured(f'{version}-{threads} perf', lambda: subprocess.run(perf_cmd, text=True, capture_output=True))
-        with (out / f'perf-{version}-{threads}.txt').open('a') as log:
-            log.write('\nprogram output:\n' + p.stdout + '\nstderr:\n' + p.stderr + f'\nexit_status={p.returncode}\n')
-        if p.returncode:
-            print('perf failed; see output for permission or unsupported event details', file=sys.stderr)
+    if args.perf:
+        for set_name, events in [('cycles-instructions', 'cycles,instructions'),
+                                 ('cache', 'cache-references,cache-misses'),
+                                 ('task-clock', 'task-clock')]:
+            perf_file = out / f'perf-{version}-{threads}-{set_name}.txt'
+            perf_cmd = ['perf', 'stat', '-e', events, '-o', str(perf_file), '--'] + command(version, threads, iterations)
+            p = measured(f'{version}-{threads} perf {set_name}', lambda: subprocess.run(perf_cmd, text=True, capture_output=True))
+            with perf_file.open('a') as log:
+                log.write('\nprogram output:\n' + p.stdout + '\nstderr:\n' + p.stderr + f'\nexit_status={p.returncode}\n')
+            perf_text = perf_file.read_text()
+            if p.returncode or '<not supported>' in perf_text or '<not counted>' in perf_text:
+                print(f'WARNING: perf set {set_name} incomplete; see {perf_file}', file=sys.stderr)
+
 base = results[0][2]
 with (out / 'summary.csv').open('w') as f:
     f.write('version,threads,median_ms,min_ms,max_ms,speedup_vs_reference\n')
