@@ -1,0 +1,1 @@
+end_to_end_fps median=8.229 min=8.174 max=8.270

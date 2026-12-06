@@ -1,0 +1,7 @@
+command: ./video_benchmark bbb_sunflower_2160p_60fps_normal.mp4 combined 4 300
+stdout:
+version=combined threads=4 frames=2468 elapsed_seconds=300.100 processing_seconds=185.408 processing_fps=13.311 end_to_end_fps=8.224 checksum=17811700782982739212
+
+stderr:
+
+exit_status=0

@@ -1,0 +1,7 @@
+command: ./video_benchmark bbb_sunflower_2160p_60fps_normal.mp4 bands 4 300
+stdout:
+version=bands threads=4 frames=2454 elapsed_seconds=300.006 processing_seconds=184.137 processing_fps=13.327 end_to_end_fps=8.180 checksum=7415416357707587219
+
+stderr:
+
+exit_status=0
