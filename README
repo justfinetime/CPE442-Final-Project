@@ -40,4 +40,3 @@ RESULTS
   new-measurements-thermal/  Fixed-frame timings, correctness, perf counters, and thermal readings
   video-bands-4/             Five full-video runs and FPS summary for bands
   video-combined-4/          Five full-video runs and FPS summary for combined
-  measurements/              Earlier fixed-frame results
