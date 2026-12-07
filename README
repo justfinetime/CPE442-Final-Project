@@ -1,0 +1,43 @@
+CPE 4420 final project
+
+Grayscale and Sobel edge detection on Raspberry Pi. The implementations are:
+  sobel_filter_old.cpp       Reference
+  sobel_filter_pipeline.cpp  Streaming rows
+  sobel_filter_bands.cpp     Parallel bands
+  sobel_filter_combined.cpp  Parallel bands with streaming rows
+
+BUILD AND TEST
+
+Requires a C++ compiler, make, pkg-config, OpenCV 4, Python 3, perf, and Raspberry Pi vcgencmd. Place bbb_sunflower_2160p_60fps_normal.mp4 in the project directory.
+
+  make all correctness_tests video_benchmark
+  make test
+
+The correctness test compares checksums and pixels against the reference on small test images and video frame 1000. To use a different video or frame:
+
+  ./correctness_tests video.mp4 1000
+
+BENCHMARKS
+
+Let the Pi idle for two minutes before starting. Run the fixed-frame comparison:
+
+  python3 benchmark.py --perf --max-temp 70 --output measurements-thermal
+
+This checks correctness and runs five timings for each configuration on frame 1000, plus separate perf counter sets. Use --input video.mp4 or --frame N to change the input. Check perf output for unavailable counters or permission errors. Perf counts include process setup and checksum work.
+
+To run five full-video trials with a chosen configuration:
+
+  python3 video_runs.py --version bands --threads 4 --max-temp 70 --output video-bands-4
+
+Replace bands and 4 as needed. Each trial runs for 300 seconds or until the video ends and reports processing-only and end-to-end FPS. Both benchmark scripts record temperature and throttling and wait for the starting thermal threshold.
+
+To write an image for inspection:
+
+  ./sobel_bands --input bbb_sunflower_2160p_60fps_normal.mp4 --frame 1000 --iterations 1 --threads 4 --output sobel.png
+
+RESULTS
+
+  new-measurements-thermal/  Fixed-frame timings, correctness, perf counters, and thermal readings
+  video-bands-4/             Five full-video runs and FPS summary for bands
+  video-combined-4/          Five full-video runs and FPS summary for combined
+  measurements/              Earlier fixed-frame results
