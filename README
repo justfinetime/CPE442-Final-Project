@@ -10,12 +10,15 @@ BUILD AND TEST
 
 Requires a C++ compiler, make, pkg-config, OpenCV 4, Python 3, perf, and Raspberry Pi vcgencmd. Place bbb_sunflower_2160p_60fps_normal.mp4 in the project directory.
 
-  make all correctness_tests video_benchmark
-  make test
+  make
 
-The correctness test compares checksums and pixels against the reference on small test images and video frame 1000. To use a different video or frame:
+The correctness test compares checksums and pixels against the reference on small test images and video frame 1000. By default it is frame 1000, but you can choose a frame number as well.
 
-  ./correctness_tests video.mp4 1000
+  To run correctness tests with provided video at frame 1000:
+    ./correctness_tests bbb_sunflower_2160p_60fps_normal.mp4
+
+  Generic command if you want to run a specific video or frame number:
+    ./correctness_tests video.mp4 frame_num
 
 BENCHMARKS
 
